@@ -51,11 +51,11 @@ export default function Sobre() {
       <div className="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start relative z-10">
         
         {/* Left Side: Photo of Priscilla and Stats */}
-        <div className="lg:col-span-7 relative select-none w-full flex flex-col md:flex-row gap-6 items-stretch">
+        <div className="lg:col-span-7 relative select-none w-full flex flex-col md:flex-row gap-6 items-start">
           
           {/* Main Visual Frame */}
-          <div className="relative flex-1 flex flex-col">
-            <div className="relative rounded-2xl overflow-hidden shadow-lg border border-[#1A1814]/10 bg-[#1A1814]">
+          <div className="relative flex-1 flex flex-col w-full">
+            <div className="relative rounded-2xl overflow-hidden shadow-lg border border-[#1A1814]/10 bg-transparent">
               <ProfileCard
                 avatarUrl="https://res.cloudinary.com/dxpwgum9x/image/upload/f_auto,q_auto,w_800/v1782415872/WhatsApp_Image_2026-06-04_at_14.23.49_2_dxivux.jpg"
                 name="Priscilla"
@@ -65,7 +65,7 @@ export default function Sobre() {
                 contactText="Agendar"
                 behindGlowEnabled={false}
                 showDetailsOverlay={false}
-                innerGradient="linear-gradient(145deg, rgba(19, 62, 77, 0.95) 0%, rgba(26, 24, 20, 0.98) 100%)"
+                innerGradient="linear-gradient(145deg, rgba(14, 114, 129, 0.95) 0%, rgba(21, 77, 89, 0.95) 100%)"
                 onContactClick={() => {
                   window.open('https://wa.me/5561983614547?text=Olá!%20Gostaria%20de%20agendar%20uma%20conversa%20com%20a%20Priscilla.', '_blank');
                 }}

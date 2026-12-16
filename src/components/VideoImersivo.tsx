@@ -70,22 +70,30 @@ export default function VideoImersivo() {
             onClick={() => setIsPlayingFull(true)}
             className="w-full aspect-[16/9] rounded-[24px] md:rounded-[40px] overflow-hidden shadow-[0_25px_65px_rgba(26,24,20,0.16)] border border-[#1A1814]/10 relative group cursor-pointer bg-[#FAF8F5]"
           >
-            {/* Ambient muted loop background video with optimized poster and preload */}
+            {/* Instant high-resolution 16:9 warm studio poster fallback to prevent any black loading frames or empty spaces */}
+            <img
+              src="https://res.cloudinary.com/dxpwgum9x/video/upload/f_auto,q_auto,w_1200,ar_16:9,c_fill,so_0/v1782417133/video_estudio_pilates_lc9jeo.jpg"
+              alt="Ambiente Equilíbrio Studio"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.03] pointer-events-none"
+              loading="eager"
+            />
+
+            {/* Ambient muted loop background video cropped to 16:9 to guarantee zero letterbox black bars */}
             <video
               ref={videoRef}
-              src={videoUrl}
+              src="https://res.cloudinary.com/dxpwgum9x/video/upload/f_auto,q_auto,w_1200,ar_16:9,c_fill/v1782417133/video_estudio_pilates_lc9jeo.mp4"
               autoPlay={!isMobile}
               loop
               muted
               playsInline
               preload={isMobile ? "none" : "metadata"}
-              poster="https://res.cloudinary.com/dxpwgum9x/video/upload/f_auto,q_auto,w_800,so_0/v1782417133/video_estudio_pilates_lc9jeo.jpg"
-              className="w-full h-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.03] pointer-events-none"
+              poster="https://res.cloudinary.com/dxpwgum9x/video/upload/f_auto,q_auto,w_1200,ar_16:9,c_fill,so_0/v1782417133/video_estudio_pilates_lc9jeo.jpg"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.03] pointer-events-none bg-transparent"
               referrerPolicy="no-referrer"
             />
 
-            {/* Subtly reduced dark overlay for high brightness & welcoming environment */}
-            <div className="absolute inset-0 bg-black/15 group-hover:bg-black/10 transition-colors duration-500" />
+            {/* Subtle warm gradient overlay for high contrast and elegance without dark muddy veil */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1A1814]/40 via-transparent to-black/10 group-hover:opacity-85 transition-opacity duration-500" />
             
             {/* Top Right "Vídeo Completo" subtle tag */}
             <div className="absolute top-6 right-6 bg-white/20 backdrop-blur-md border border-white/30 text-white font-mono text-[9px] font-semibold tracking-widest uppercase px-3.5 py-1.5 rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">
