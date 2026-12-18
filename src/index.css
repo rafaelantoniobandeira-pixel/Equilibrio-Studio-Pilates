@@ -98,18 +98,22 @@
 }
 
 
-/* Cinematic Edge Vignette - Hardware-Accelerated & Static */
-.vignette-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 20%, rgba(11,11,10,0.45) 75%, rgba(11,11,10,1) 100%),
-              linear-gradient(to top, rgba(11,11,10,0.85) 0%, transparent 40%);
-  z-index: 10;
+/* Pure CSS composited reveal for AnimatedTitle (replaces hundreds of per-letter JS motion nodes) */
+.animated-title-word {
+  display: inline-block;
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease-out;
+}
+.animated-title-visible .animated-title-word {
   transform: translate3d(0, 0, 0);
-  -webkit-transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  will-change: auto;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animated-title-word {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
 }
 

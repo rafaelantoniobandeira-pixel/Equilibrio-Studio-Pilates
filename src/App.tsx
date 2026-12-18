@@ -3,24 +3,60 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
-import { motion } from 'motion/react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
-import Sobre from './components/Sobre';
-import Servicos from './components/Servicos';
-import Galeria from './components/Galeria';
-import VideoImersivo from './components/VideoImersivo';
-import Depoimentos from './components/Depoimentos';
-import Faq from './components/Faq';
-import Contato from './components/Contato';
-import Footer from './components/Footer';
 import SmoothScroll from './components/SmoothScroll';
 import IntroLoader from './components/IntroLoader';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
 
+const loadSobre = () => import('./components/Sobre');
+const loadServicos = () => import('./components/Servicos');
+const loadGaleria = () => import('./components/Galeria');
+const loadVideoImersivo = () => import('./components/VideoImersivo');
+const loadDepoimentos = () => import('./components/Depoimentos');
+const loadFaq = () => import('./components/Faq');
+const loadContato = () => import('./components/Contato');
+const loadFooter = () => import('./components/Footer');
+
+const Sobre = lazy(loadSobre);
+const Servicos = lazy(loadServicos);
+const Galeria = lazy(loadGaleria);
+const VideoImersivo = lazy(loadVideoImersivo);
+const Depoimentos = lazy(loadDepoimentos);
+const Faq = lazy(loadFaq);
+const Contato = lazy(loadContato);
+const Footer = lazy(loadFooter);
+
 export default function App() {
   const [isIntroActive, setIsIntroActive] = useState(true);
+
+  // Prefetch below-the-fold chunks during idle time so scrolling and anchor clicks stay instant
+  useEffect(() => {
+    const prefetch = () => {
+      loadSobre();
+      loadServicos();
+      loadGaleria();
+      loadVideoImersivo();
+      loadDepoimentos();
+      loadFaq();
+      loadContato();
+      loadFooter();
+    };
+
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(prefetch, { timeout: 2500 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+
+    const timer = window.setTimeout(prefetch, 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <div id="app-root" className="min-h-screen bg-black-org text-white-crm relative selection:bg-accent-a selection:text-black-org">
@@ -31,49 +67,44 @@ export default function App() {
       {/* Smooth Scroll Engine */}
       <SmoothScroll speed={1.1} inertia={0.075} />
 
-      {/* 3. Global Header Header */}
+      {/* Global Header */}
       <Header isIntroActive={isIntroActive} />
 
-      {/* 4. Hero Visual Presentation */}
-      {/* INSERIR: hero.jpg */}
+      {/* Hero Visual Presentation */}
       <Hero isIntroActive={isIntroActive} />
 
-      {/* 5. Editorial Studio presentation */}
-      {/* INSERIR: sobre.jpg */}
-      <Sobre />
+      {/* Below-the-fold sections code-split to reduce initial main-thread work */}
+      <Suspense fallback={<div className="w-full min-h-[200px] bg-[#F4F1EC]" />}>
+        <Sobre />
+      </Suspense>
 
-      {/* 6. Vertical custom services accordion */}
-      {/* INSERIR: pilates.jpg */}
-      {/* INSERIR: fisioterapia.jpg */}
-      {/* INSERIR: ginastica.jpg */}
-      <Servicos />
+      <Suspense fallback={<div className="w-full min-h-[200px] bg-[#FAF8F5]" />}>
+        <Servicos />
+      </Suspense>
 
-      {/* 7. Asymmetrical full-bleed gallery display */}
-      {/* INSERIR: g1.jpg */}
-      {/* INSERIR: g2.jpg */}
-      {/* INSERIR: g3.jpg */}
-      {/* INSERIR: g4.jpg */}
-      {/* INSERIR: g5.jpg */}
-      {/* INSERIR: g6.jpg */}
-      {/* INSERIR: g7.jpg */}
-      <Galeria />
+      <Suspense fallback={<div className="w-full min-h-[200px] bg-[#F4F1EC]" />}>
+        <Galeria />
+      </Suspense>
 
-      {/* 8. Immersive video and controls section */}
-      {/* INSERIR: video.mp4 */}
-      {/* INSERIR: video-thumb.jpg */}
-      <VideoImersivo />
+      <Suspense fallback={<div className="w-full min-h-[200px] bg-[#FAF8F5]" />}>
+        <VideoImersivo />
+      </Suspense>
 
-      {/* 9. Typographic quotation commentary */}
-      <Depoimentos />
+      <Suspense fallback={<div className="w-full min-h-[200px] bg-[#FAF8F5]" />}>
+        <Depoimentos />
+      </Suspense>
 
-      {/* 9.5. GEO & Local SEO FAQ Section */}
-      <Faq />
+      <Suspense fallback={<div className="w-full min-h-[200px] bg-[#FAF8F5]" />}>
+        <Faq />
+      </Suspense>
 
-      {/* 10. Contact detail maps and buttons */}
-      <Contato />
+      <Suspense fallback={<div className="w-full min-h-[200px] bg-[#FAF8F5]" />}>
+        <Contato />
+      </Suspense>
 
-      {/* 11. Footer credits and link menus */}
-      <Footer />
+      <Suspense fallback={<div className="w-full min-h-[160px] bg-black-org" />}>
+        <Footer />
+      </Suspense>
 
       {/* Floating WhatsApp Contact Button */}
       <FloatingWhatsApp />

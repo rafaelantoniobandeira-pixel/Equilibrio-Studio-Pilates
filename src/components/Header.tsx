@@ -62,7 +62,7 @@ export default function Header({ isIntroActive = false }: HeaderProps) {
     };
   }, []);
 
-  // Native IntersectionObserver for automatic high-end active section tracking
+  // Native IntersectionObserver + MutationObserver so lazy-loaded sections are tracked automatically
   useEffect(() => {
     const observerOptions = {
       root: null,
@@ -79,11 +79,31 @@ export default function Header({ isIntroActive = false }: HeaderProps) {
     };
 
     const observer = new IntersectionObserver(observerCallback, observerOptions);
-    const sections = document.querySelectorAll('section[id]');
-    sections.forEach((section) => observer.observe(section));
+    const observed = new Set<Element>();
+
+    const observeSections = () => {
+      document.querySelectorAll('section[id]').forEach((section) => {
+        if (!observed.has(section)) {
+          observed.add(section);
+          observer.observe(section);
+        }
+      });
+    };
+
+    observeSections();
+
+    const root = document.getElementById('app-root');
+    const mutationObserver = root && typeof MutationObserver !== 'undefined'
+      ? new MutationObserver(observeSections)
+      : null;
+
+    if (root && mutationObserver) {
+      mutationObserver.observe(root, { childList: true });
+    }
 
     return () => {
-      sections.forEach((section) => observer.unobserve(section));
+      observer.disconnect();
+      mutationObserver?.disconnect();
     };
   }, []);
 

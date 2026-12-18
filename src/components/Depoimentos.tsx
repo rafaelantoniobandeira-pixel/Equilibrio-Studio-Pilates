@@ -60,39 +60,24 @@ const testimonials = [
   }
 ];
 
+const getVisibleCards = () => {
+  if (typeof window === 'undefined') return 3;
+  if (window.innerWidth < 640) return 1;
+  if (window.innerWidth < 1024) return 2;
+  return 3;
+};
+
 export default function Depoimentos() {
-  const [currentIndex, setCurrentIndex] = useState(2);
-  const [visibleCards, setVisibleCards] = useState(3);
-  const isFirstRender = useRef(true);
+  const [visibleCards, setVisibleCards] = useState(getVisibleCards);
+  const [currentIndex, setCurrentIndex] = useState(() => (getVisibleCards() === 1 ? 3 : 2));
   const sliderRef = useRef<HTMLDivElement>(null);
 
   // Resize listener to adapt carousel layout dynamically
   useEffect(() => {
     const handleResize = () => {
-      let vc = 3;
-      if (window.innerWidth < 640) {
-        vc = 1;
-      } else if (window.innerWidth < 1024) {
-        vc = 2;
-      } else {
-        vc = 3;
-      }
-      setVisibleCards(vc);
-
-      if (isFirstRender.current) {
-        if (vc === 3) {
-          setCurrentIndex(2); // Gerson (idx 3) is in the middle of 2, 3, 4
-        } else if (vc === 2) {
-          setCurrentIndex(2); // Displays 2, 3 -> Gerson (idx 3) is visible
-        } else {
-          setCurrentIndex(3); // Gerson (idx 3) is the active single card
-        }
-        isFirstRender.current = false;
-      }
+      setVisibleCards(getVisibleCards());
     };
-
-    handleResize();
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
