@@ -3,26 +3,41 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, Maximize2, ArrowLeft, ArrowRight } from 'lucide-react';
 import { galleryData } from '../data';
 import AnimatedTitle from './AnimatedTitle';
 
+const toCloudinaryVariant = (url: string, format: 'avif' | 'webp', width: number) =>
+  url.replace('/f_auto,q_auto,w_800/', `/f_${format},q_auto,w_${width}/`);
+
 export default function Galeria() {
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [currentIndex, setCurrentIndex] = useState(2); // Center image default
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const rectRef = useRef<{ left: number; top: number; width: number; height: number } | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   // Responsive break detection
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
+      rectRef.current = null;
     };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    const handleScroll = () => {
+      rectRef.current = null;
+    };
+    window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', handleScroll);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
   }, []);
 
   const carouselNext = () => {
@@ -66,23 +81,41 @@ export default function Galeria() {
     return diff;
   };
 
-  // Subtle interactive mouse parallax tracking
+  // Cache section rect on enter so mousemove never triggers forced layout reads
+  const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
+    if (isMobile) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    rectRef.current = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+  };
+
+  // Subtle interactive mouse parallax tracking throttled with rAF
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (isMobile) return;
-    const { currentTarget, clientX, clientY } = e;
-    const { left, top, width, height } = currentTarget.getBoundingClientRect();
-    const x = (clientX - left) / width - 0.5; // -0.5 to 0.5
-    const y = (clientY - top) / height - 0.5; // -0.5 to 0.5
-    setMousePos({ x, y });
+    const rect = rectRef.current;
+    if (!rect || !rect.width || !rect.height) return;
+    const { clientX, clientY } = e;
+    const x = (clientX - rect.left) / rect.width - 0.5;
+    const y = (clientY - rect.top) / rect.height - 0.5;
+    if (rafRef.current) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      setMousePos({ x, y });
+    });
   };
 
   const handleMouseLeave = () => {
+    rectRef.current = null;
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     setMousePos({ x: 0, y: 0 });
   };
 
   return (
     <section
       id="galeria"
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className="w-full bg-[#F4F1EC] text-[#1A1814] pt-12 pb-24 md:pt-16 md:pb-32 border-b border-line-dark select-none overflow-hidden relative"
@@ -204,18 +237,32 @@ export default function Galeria() {
                       : 'shadow-md border border-[#1A1814]/10'
                     }`}
                 >
-                  <img
-                    src={item.image}
-                    alt={item.alt}
-                    style={{
-                      filter: `blur(${blurVal}px)`,
-                      transition: 'filter 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
-                    }}
-                    className="w-full h-full object-cover pointer-events-none select-none transition-transform duration-700 hover:scale-105"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <picture className="contents">
+                    <source
+                      type="image/avif"
+                      srcSet={`${toCloudinaryVariant(item.image, 'avif', 400)} 400w, ${toCloudinaryVariant(item.image, 'avif', 640)} 640w`}
+                      sizes="(max-width: 767px) 220px, 400px"
+                    />
+                    <source
+                      type="image/webp"
+                      srcSet={`${toCloudinaryVariant(item.image, 'webp', 400)} 400w, ${toCloudinaryVariant(item.image, 'webp', 640)} 640w`}
+                      sizes="(max-width: 767px) 220px, 400px"
+                    />
+                    <img
+                      src={item.image}
+                      alt={item.alt}
+                      width={310}
+                      height={420}
+                      style={{
+                        filter: `blur(${blurVal}px)`,
+                        transition: 'filter 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                      }}
+                      className="w-full h-full object-cover pointer-events-none select-none transition-transform duration-700 hover:scale-105"
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
 
                   {/* Elegant floating active overlay indicator */}
                   {isActive && (

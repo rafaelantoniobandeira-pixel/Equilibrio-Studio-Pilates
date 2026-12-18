@@ -33,6 +33,19 @@ export default function SmoothScroll({ speed = 1.0, inertia = 0.075 }: SmoothScr
     let isMoving = false;
     let isClickScrolling = false;
     let animationFrameId: number | null = null;
+    let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    const updateMaxScroll = () => {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    };
+
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(updateMaxScroll)
+      : null;
+    if (resizeObserver) {
+      resizeObserver.observe(document.documentElement);
+    }
+    window.addEventListener('resize', updateMaxScroll, { passive: true });
 
     const onWheel = (e: WheelEvent) => {
       // Allow default behavior for pinch-to-zoom or Ctrl+Wheel zooming
@@ -49,9 +62,8 @@ export default function SmoothScroll({ speed = 1.0, inertia = 0.075 }: SmoothScr
       e.preventDefault();
 
       const delta = e.deltaY;
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
 
-      // Calculate new target based on customizable speed
+      // Calculate new target based on customizable speed using cached maxScroll
       targetY = Math.max(0, Math.min(targetY + delta * speed, maxScroll));
 
       if (!isMoving) {
@@ -182,7 +194,9 @@ export default function SmoothScroll({ speed = 1.0, inertia = 0.075 }: SmoothScr
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', updateMaxScroll);
       document.removeEventListener('click', handleAnchorClick);
+      if (resizeObserver) resizeObserver.disconnect();
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, [speed, inertia]);

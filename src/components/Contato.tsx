@@ -115,13 +115,28 @@ export default function Contato() {
                     className="absolute inset-0 w-full h-full"
                   >
                     {/* Beautiful image of the professional/studio */}
-                    <img 
-                      src="https://res.cloudinary.com/dxpwgum9x/image/upload/f_auto,q_auto,w_800/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png" 
-                      alt="Priscilla e o ambiente acolhedor do nosso estúdio de Pilates"
-                      className="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-[1.04]"
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                    />
+                    <picture className="contents">
+                      <source
+                        type="image/avif"
+                        srcSet="https://res.cloudinary.com/dxpwgum9x/image/upload/f_avif,q_auto,w_480/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png 480w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_avif,q_auto,w_800/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png 800w"
+                        sizes="(max-width: 1023px) 100vw, 50vw"
+                      />
+                      <source
+                        type="image/webp"
+                        srcSet="https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_480/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png 480w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_800/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png 800w"
+                        sizes="(max-width: 1023px) 100vw, 50vw"
+                      />
+                      <img 
+                        src="https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_800/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png" 
+                        alt="Priscilla e o ambiente acolhedor do nosso estúdio de Pilates"
+                        width={800}
+                        height={1000}
+                        className="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-[1.04]"
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none" />
                   </motion.div>
                 ) : (

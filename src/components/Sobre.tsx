@@ -57,7 +57,11 @@ export default function Sobre() {
           <div className="relative flex-1 flex flex-col w-full">
             <div className="relative rounded-2xl overflow-hidden shadow-lg border border-[#1A1814]/10 bg-transparent">
               <ProfileCard
-                avatarUrl="https://res.cloudinary.com/dxpwgum9x/image/upload/f_auto,q_auto,w_800/v1782415872/WhatsApp_Image_2026-06-04_at_14.23.49_2_dxivux.jpg"
+                avatarUrl="https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_640/v1782415872/WhatsApp_Image_2026-06-04_at_14.23.49_2_dxivux.jpg"
+                avatarAvifSrcSet="https://res.cloudinary.com/dxpwgum9x/image/upload/f_avif,q_auto,w_400/v1782415872/WhatsApp_Image_2026-06-04_at_14.23.49_2_dxivux.jpg 400w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_avif,q_auto,w_640/v1782415872/WhatsApp_Image_2026-06-04_at_14.23.49_2_dxivux.jpg 640w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_avif,q_auto,w_800/v1782415872/WhatsApp_Image_2026-06-04_at_14.23.49_2_dxivux.jpg 800w"
+                avatarWebpSrcSet="https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_400/v1782415872/WhatsApp_Image_2026-06-04_at_14.23.49_2_dxivux.jpg 400w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_640/v1782415872/WhatsApp_Image_2026-06-04_at_14.23.49_2_dxivux.jpg 640w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_800/v1782415872/WhatsApp_Image_2026-06-04_at_14.23.49_2_dxivux.jpg 800w"
+                avatarSizes="(max-width: 767px) 100vw, (max-width: 1023px) 60vw, 480px"
+                miniAvatarUrl="https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_80/v1782415872/WhatsApp_Image_2026-06-04_at_14.23.49_2_dxivux.jpg"
                 name="Priscilla"
                 title="Fisioterapeuta e Instrutora"
                 handle="equilibrio_studio"

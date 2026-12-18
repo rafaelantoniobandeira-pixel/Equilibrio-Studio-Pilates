@@ -6,29 +6,6 @@
 import { Instagram, ArrowUp, Phone } from 'lucide-react';
 
 export default function Footer() {
-  const handleScrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
-  };
-
-  const handleLinkClick = (id: string) => {
-    const element = document.querySelector(id);
-    if (element) {
-      const offset = 80;
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = element.getBoundingClientRect().top;
-      const elementPosition = elementRect - bodyRect;
-      const offsetPosition = elementPosition - offset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth',
-      });
-    }
-  };
-
   return (
     <footer className="w-full bg-black-org text-white-crm pt-16 pb-8 border-t border-line-sut select-none relative z-10">
       
@@ -48,10 +25,16 @@ export default function Footer() {
           <div className="flex items-center group cursor-pointer">
             <div className="relative overflow-hidden h-18 md:h-22 lg:h-26 w-[180px] md:w-[240px] lg:w-[280px] flex items-center justify-center">
               <img 
-                src="https://res.cloudinary.com/dxpwgum9x/image/upload/v1783109457/WhatsApp_Image_2026-06-04_at_14.23.49_ebpyof.png" 
+                src="https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_280/v1783109457/WhatsApp_Image_2026-06-04_at_14.23.49_ebpyof.png"
+                srcSet="https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_240/v1783109457/WhatsApp_Image_2026-06-04_at_14.23.49_ebpyof.png 240w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_320/v1783109457/WhatsApp_Image_2026-06-04_at_14.23.49_ebpyof.png 320w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_480/v1783109457/WhatsApp_Image_2026-06-04_at_14.23.49_ebpyof.png 480w"
+                sizes="(max-width: 767px) 180px, 280px"
+                width={280}
+                height={420}
                 alt="Equilíbrio Studio Logo" 
                 className="absolute h-[280%] w-auto max-w-none object-contain top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 group-hover:scale-105"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
               />
             </div>
           </div>

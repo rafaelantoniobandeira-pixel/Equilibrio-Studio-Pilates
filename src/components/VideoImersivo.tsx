@@ -12,28 +12,56 @@ import { InteractiveMetricCard } from './InteractiveMetricCard';
 export default function VideoImersivo() {
   const [isPlayingFull, setIsPlayingFull] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isMobile, setIsMobile] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : true
+  );
+  const [shouldLoadAmbient, setShouldLoadAmbient] = useState(false);
 
-  const videoUrl = 'https://res.cloudinary.com/dxpwgum9x/video/upload/v1782417133/video_estudio_pilates_lc9jeo.mp4';
+  const videoUrl = 'https://res.cloudinary.com/dxpwgum9x/video/upload/f_auto,q_auto:good,w_720/v1782417133/video_estudio_pilates_lc9jeo.mp4';
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.muted = true;
-      videoRef.current.play().catch((err) => console.log('Autoplay blocked:', err));
+    const mq = window.matchMedia('(max-width: 767px)');
+    const handleChange = () => setIsMobile(mq.matches);
+    handleChange();
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  // Only load and autoplay ambient video on desktop when the section nears the viewport
+  useEffect(() => {
+    if (isMobile) {
+      setShouldLoadAmbient(false);
+      return;
     }
-  }, []);
+    const target = sectionRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      setShouldLoadAmbient(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldLoadAmbient(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [isMobile]);
 
   useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+    if (shouldLoadAmbient && !isMobile && videoRef.current) {
+      videoRef.current.muted = true;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [shouldLoadAmbient, isMobile]);
 
   return (
     <section 
+      ref={sectionRef}
       id="video-institucional"
       className="relative w-full bg-[#FAF8F5] py-24 md:py-32 overflow-hidden select-none text-[#1A1814]"
       style={{
@@ -70,27 +98,44 @@ export default function VideoImersivo() {
             onClick={() => setIsPlayingFull(true)}
             className="w-full aspect-[16/9] rounded-[24px] md:rounded-[40px] overflow-hidden shadow-[0_25px_65px_rgba(26,24,20,0.16)] border border-[#1A1814]/10 relative group cursor-pointer bg-[#FAF8F5]"
           >
-            {/* Instant high-resolution 16:9 warm studio poster fallback to prevent any black loading frames or empty spaces */}
-            <img
-              src="https://res.cloudinary.com/dxpwgum9x/video/upload/f_auto,q_auto,w_1200,ar_16:9,c_fill,so_0/v1782417133/video_estudio_pilates_lc9jeo.jpg"
-              alt="Ambiente Equilíbrio Studio"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.03] pointer-events-none"
-              loading="eager"
-            />
+            {/* Responsive 16:9 warm studio poster image (single request, no duplicate video poster) */}
+            <picture className="contents">
+              <source
+                type="image/avif"
+                srcSet="https://res.cloudinary.com/dxpwgum9x/video/upload/f_avif,q_auto,w_640,ar_16:9,c_fill,so_0/v1782417133/video_estudio_pilates_lc9jeo.jpg 640w, https://res.cloudinary.com/dxpwgum9x/video/upload/f_avif,q_auto,w_960,ar_16:9,c_fill,so_0/v1782417133/video_estudio_pilates_lc9jeo.jpg 960w"
+                sizes="(max-width: 767px) 100vw, (max-width: 1200px) 80vw, 1024px"
+              />
+              <source
+                type="image/webp"
+                srcSet="https://res.cloudinary.com/dxpwgum9x/video/upload/f_webp,q_auto,w_640,ar_16:9,c_fill,so_0/v1782417133/video_estudio_pilates_lc9jeo.jpg 640w, https://res.cloudinary.com/dxpwgum9x/video/upload/f_webp,q_auto,w_960,ar_16:9,c_fill,so_0/v1782417133/video_estudio_pilates_lc9jeo.jpg 960w"
+                sizes="(max-width: 767px) 100vw, (max-width: 1200px) 80vw, 1024px"
+              />
+              <img
+                src="https://res.cloudinary.com/dxpwgum9x/video/upload/f_webp,q_auto,w_640,ar_16:9,c_fill,so_0/v1782417133/video_estudio_pilates_lc9jeo.jpg"
+                alt="Ambiente Equilíbrio Studio"
+                width={960}
+                height={540}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.03] pointer-events-none"
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
 
-            {/* Ambient muted loop background video cropped to 16:9 to guarantee zero letterbox black bars */}
-            <video
-              ref={videoRef}
-              src="https://res.cloudinary.com/dxpwgum9x/video/upload/f_auto,q_auto,w_1200,ar_16:9,c_fill/v1782417133/video_estudio_pilates_lc9jeo.mp4"
-              autoPlay={!isMobile}
-              loop
-              muted
-              playsInline
-              preload={isMobile ? "none" : "metadata"}
-              poster="https://res.cloudinary.com/dxpwgum9x/video/upload/f_auto,q_auto,w_1200,ar_16:9,c_fill,so_0/v1782417133/video_estudio_pilates_lc9jeo.jpg"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.03] pointer-events-none bg-transparent"
-              referrerPolicy="no-referrer"
-            />
+            {/* Ambient muted loop background video rendered only on desktop when near viewport */}
+            {!isMobile && shouldLoadAmbient && (
+              <video
+                ref={videoRef}
+                src="https://res.cloudinary.com/dxpwgum9x/video/upload/f_auto,q_auto:good,w_960,ar_16:9,c_fill/v1782417133/video_estudio_pilates_lc9jeo.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.03] pointer-events-none bg-transparent"
+                referrerPolicy="no-referrer"
+              />
+            )}
 
             {/* Subtle warm gradient overlay for high contrast and elegance without dark muddy veil */}
             <div className="absolute inset-0 bg-gradient-to-t from-[#1A1814]/40 via-transparent to-black/10 group-hover:opacity-85 transition-opacity duration-500" />

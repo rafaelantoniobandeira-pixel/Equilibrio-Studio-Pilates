@@ -18,18 +18,18 @@ export default function Header({ isIntroActive = false }: HeaderProps) {
   const [activeSection, setActiveSection] = useState('#inicio');
 
   useEffect(() => {
-    let lastY = window.scrollY;
-    
-    const handleScroll = () => {
+    let lastY = 0;
+    let threshold = window.innerWidth >= 768 ? window.innerHeight * 0.9 : 40;
+    let ticking = false;
+
+    const updateThreshold = () => {
+      threshold = window.innerWidth >= 768 ? window.innerHeight * 0.9 : 40;
+    };
+
+    const applyScrollState = () => {
+      ticking = false;
       const currentScrollY = window.scrollY;
-      const isPinned = window.innerWidth >= 768;
-      const threshold = isPinned ? window.innerHeight * 0.9 : 40;
-      
-      if (currentScrollY > threshold) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      setScrolled(currentScrollY > threshold);
 
       if (currentScrollY < 40) {
         setVisible(true);
@@ -40,13 +40,26 @@ export default function Header({ isIntroActive = false }: HeaderProps) {
         // Scrolling up
         setVisible(true);
       }
-      
+
       lastY = currentScrollY;
     };
-    
+
+    const handleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(applyScrollState);
+      }
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', updateThreshold, { passive: true });
+    if (window.scrollY > 0) {
+      applyScrollState();
+    }
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', updateThreshold);
+    };
   }, []);
 
   // Native IntersectionObserver for automatic high-end active section tracking
@@ -114,10 +127,15 @@ export default function Header({ isIntroActive = false }: HeaderProps) {
                 <div className="flex items-center">
                   <div className={`relative overflow-hidden ${scrolled ? 'h-11 md:h-13 lg:h-15 w-[150px]' : 'h-18 md:h-22 lg:h-26 w-[180px]'} md:w-[240px] lg:w-[280px] flex items-center justify-center`}>
                     <img 
-                      src="https://res.cloudinary.com/dxpwgum9x/image/upload/f_auto,q_auto,w_500/v1783109457/WhatsApp_Image_2026-06-04_at_14.23.49_ebpyof.png" 
+                      src="https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_280/v1783109457/WhatsApp_Image_2026-06-04_at_14.23.49_ebpyof.png"
+                      srcSet="https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_240/v1783109457/WhatsApp_Image_2026-06-04_at_14.23.49_ebpyof.png 240w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_320/v1783109457/WhatsApp_Image_2026-06-04_at_14.23.49_ebpyof.png 320w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_480/v1783109457/WhatsApp_Image_2026-06-04_at_14.23.49_ebpyof.png 480w"
+                      sizes="(max-width: 767px) 180px, 280px"
+                      width={280}
+                      height={420}
                       alt="Equilíbrio Studio Logo" 
                       className={`absolute h-[280%] w-auto max-w-none object-contain top-1/2 -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 group-hover:scale-105 ${scrolled ? 'left-[30%] md:left-1/2' : 'left-1/2'}`}
                       referrerPolicy="no-referrer"
+                      decoding="async"
                     />
                   </div>
                 </div>

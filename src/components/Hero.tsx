@@ -72,20 +72,38 @@ export default function Hero({ isIntroActive = false }: HeroProps) {
           style={{ x: bgX, y: bgY }}
           className="w-full h-full relative"
         >
-          <motion.img
-            initial={{ scale: 1.16, opacity: 0 }}
-            animate={isIntroActive ? { scale: 1.16, opacity: 0 } : { scale: 1, opacity: 0.58 }}
+          <motion.div
+            initial={{ scale: 1.16 }}
+            animate={isIntroActive ? { scale: 1.16 } : { scale: 1 }}
             transition={{
               scale: { duration: 12, ease: [0.16, 1, 0.3, 1] },
-              opacity: { duration: 2.2, ease: 'easeOut' },
             }}
-            src="https://res.cloudinary.com/dxpwgum9x/image/upload/f_auto,q_auto,w_1600/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png"
-            alt="Espaço Studio Pilates com luz solar"
-            className="w-full h-full object-cover object-center brightness-[0.72] contrast-[1.08] saturate-[0.92] blur-[0.4px]"
-            referrerPolicy="no-referrer"
-            loading="eager"
-            decoding="async"
-          />
+            className="w-full h-full"
+          >
+            <picture className="contents">
+              <source
+                type="image/avif"
+                srcSet="https://res.cloudinary.com/dxpwgum9x/image/upload/f_avif,q_auto,w_480/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png 480w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_avif,q_auto,w_640,c_limit/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png 640w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_avif,q_auto,w_800/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png 800w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_avif,q_auto,w_1080/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png 1080w"
+                sizes="100vw"
+              />
+              <source
+                type="image/webp"
+                srcSet="https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_480/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png 480w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_800/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png 800w, https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_1200/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png 1200w"
+                sizes="100vw"
+              />
+              <img
+                src="https://res.cloudinary.com/dxpwgum9x/image/upload/f_webp,q_auto,w_800/v1780778097/ChatGPT_Image_6_de_jun._de_2026_17_34_43_wmi8pb.png"
+                alt="Espaço Studio Pilates com luz solar"
+                width={1070}
+                height={2135}
+                className="w-full h-full object-cover object-center opacity-[0.58] brightness-[0.72] contrast-[1.08] saturate-[0.92] blur-[0.4px]"
+                referrerPolicy="no-referrer"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+              />
+            </picture>
+          </motion.div>
         </motion.div>
       </div>
 
